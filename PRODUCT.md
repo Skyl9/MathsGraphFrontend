@@ -1,21 +1,23 @@
-# Product — MathGraph
+# Product — MathGraph *(nom temporaire — renommage prévu)*
 
-## Plateforme
-Application web collaborative (SPA React 19 + Three.js / React Three Fiber + MUI v7), connectée à l'API FastAPI `mathgraph_backend` et hébergée sur Railway.
+## Promesse Cœur
+Une cartographie interactive et collaborative des mathématiques qui permet de voir visuellement d'où provient chaque notion — des axiomes et définitions fondateurs jusqu'aux lemmes et théorèmes démontrés — tout en inscrivant ces idées dans l'histoire des mathématiques et les parcours des mathématiciens qui les ont bâties. Chaque concept réunit énoncé rigoureux, démonstration lorsqu'elle existe, filiation historique, biographies associées et sources, avec une ouverture progressive vers la vérification formelle. La base est enrichie collaborativement par des auteurs humains, qui peuvent aussi déléguer l'édition à des agents externes sous leur responsabilité.
 
-## Utilisateurs
-Étudiants, enseignants, chercheurs amateurs et contributeurs souhaitant visualiser l'architecture des mathématiques en 3D, consulter des démonstrations en LaTeX et enrichir collaborativement les fiches de concepts.
+## Utilisateurs Cibles & Principe UX (Double Profondeur)
+1. **Curieux & vulgarisation scientifique** : entrée visuelle claire, navigation intuitive, contexte historique et compréhension rapide des liens.
+2. **Communauté avancée & formalisation** : accès sans friction aux énoncés rigoureux, démonstrations complètes en LaTeX, dépendances exactes et preuves **Lean 4** (couche progressive).
 
-## Finalité Produit
-Offrir une exploration fluide et lisible du graphe des concepts mathématiques (théorèmes, axiomes, lemmes, mathématiciens, frise chronologique, Machine à Remonter le Temps, Appel à Contributions) couplée à une expérience d'édition collaborative sécurisée et réversible.
+→ L'interface (à refondre via une maquette dédiée dans `Maquette_Studio`) repose sur la **divulgation progressive** : simple et visuelle en surface, rigoureuse et complète en profondeur.
+
+## Modèle de Contribution, Gouvernance & Non-Objectifs
+- **Contributions humaines (modèle Wiki ouvert)** : édition directe sans validation administrative préalable, sécurisée par l'historique complet, la comparaison et la réversibilité. Les discussions par champ, les notifications de suivi et les profils contributeurs sont au cœur de la qualité encyclopédique.
+- **Édition déléguée aux agents externes (exclusivement via MCP)** : aucune IA embarquée dans l'interface ; les agents externes publient ou proposent des modifications sous la bannière d'un compte auteur humain, qui choisit librement entre validation manuelle et publication automatique.
+- **Mise à jour automatique du graphe** : le graphe est toujours recalculé automatiquement en conséquence des éditions (aucun déclenchement manuel par l'utilisateur).
+- **Non-objectifs explicites** : aucun couplage avec `AnkiDraft`, aucune preuve formelle obligatoire pour publier, hébergement exclusif **Railway**.
 
 ## Périmètre du Dépôt Frontend (`maths_graph_typescript`)
-- Rendu 3D performant du graphe (`@react-three/fiber`, `@react-three/drei`, GSAP).
-- Édition Markdown + LaTeX en temps réel (KaTeX) avec prévisualisation assainie (`DOMPurify` / `rehype-sanitize`).
-- Gestion générique des entités (optimistic UI + rollback via React Query), historique/diff, brouillons, commentaires, notifications et panneau d'administration.
-- Déploiement statique immuable (Docker/Nginx) avec injection de `VITE_BACKEND_LINK` au runtime via `env.sh`.
+- **Exploration à double profondeur (Divulgation progressive)** : offrir une porte d'entrée visuelle immédiate aux curieux (graphe 3D global, frise chronologique historique, navigation fluide entre domaines) tout en donnant aux mathématiciens et formalisateurs un accès sans friction aux énoncés précis, démonstrations complètes, sources, dépendances exactes et statuts/preuves **Lean 4**.
+- **Double vue 3D macro & 2D locale** : combiner la scène 3D interactive globale avec une vue **2D locale** dédiée à l'étude d'un concept (arbre orienté *prérequis ↔ concept ↔ conséquences* calculé côté client), sans aucun bouton de recalcul manuel du graphe.
+- **Atelier collaboratif Wiki & Pilotage des agents MCP du compte** : proposer l'édition directe de fiches avec prévisualisation mathématique, les discussions par champ, la consultation d'historique (*diff* et *rollback*), la boîte de revue des propositions en attente ainsi que l'interface de profil permettant à l'utilisateur de gérer ses jetons MCP et sa politique de publication (validation manuelle ou publication automatique), **sans aucune IA ni chatbot embarqué**.
 
-## Principes Produit
-1. **Clarté visuelle & Mathématiques lisibles** : contraste fort en mode sombre et clair, formules LaTeX fluides sans débordement.
-2. **Fluidité 3D** : instanciation des nœuds/arêtes et animations caméra douces.
-3. **Sécurité & Résilience réseau** : zéro faille XSS, timeouts maîtrisés, retours utilisateur explicites via toasts.
+> Pour l'architecture technique détaillée, la performance du bundle et le déploiement Railway, voir [`CONTEXT.md`](CONTEXT.md).
