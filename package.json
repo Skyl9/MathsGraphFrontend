@@ -15,7 +15,6 @@
     "@mui/material": "^7.3.11",
     "@mui/x-charts": "^9.4.0",
     "@mui/x-data-grid": "^9.4.0",
-    "@mui/x-date-pickers": "^8.1.0",
     "@react-three/drei": "^10.0.6",
     "@react-three/fiber": "^9.1.2",
     "@react-three/postprocessing": "^3.0.4",
@@ -23,7 +22,6 @@
     "dayjs": "^1.11.21",
     "diff": "^8.0.4",
     "dompurify": "^3.4.11",
-    "dotenv": "^17.4.2",
     "focus-trap-react": "^12.0.2",
     "framer-motion": "^12.4.7",
     "gsap": "^3.15.0",
@@ -57,12 +55,6 @@
     "verify": "node scripts/verify.mjs",
     "all": "tsc && vite build && vitest run && eslint ."
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
   "browserslist": {
     "production": [
       ">0.2%",
@@ -81,7 +73,6 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/diff": "^7.0.2",
     "@types/dompurify": "^3.0.5",
-    "@types/mathjax": "^0.0.40",
     "@types/node": "^25.9.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.0.4",
