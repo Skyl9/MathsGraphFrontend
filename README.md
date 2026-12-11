@@ -62,6 +62,10 @@ Créez un fichier ```.env``` à la racine du projet en vous basant sur le modèl
    ```
 L'application sera accessible sur `http://localhost:3000` (port configuré dans `vite.config.ts`).
 
+### Production sur Railway
+
+Le service `MathsGraphFrontend` est relié à ce dépôt et construit l'image avec son `Dockerfile`. Railway sert le frontend sur le port `8080`. La variable `VITE_BACKEND_LINK` est injectée au démarrage du conteneur par `env.sh`; elle doit pointer vers le service API Railway. Le guide backend contient la cartographie de l'environnement et les consignes de lancement local.
+
 ### 5. Exécuter les tests et le Linter
 
 ```Bash
@@ -76,11 +80,11 @@ Le projet inclut un Dockerfile optimisé (Multi-stage build) pour compiler l'app
 1. Construire l'image Docker :
 
 ```Bash
-docker build --build-arg VITE_BACKEND_LINK=https://api.votre-domaine.com -t mathgraph-frontend .
+docker build -t mathgraph-frontend .
 ```
 2. Lancer le conteneur :
 ```Bash
-docker run -p 8080:8080 -d mathgraph-frontend
+docker run -e VITE_BACKEND_LINK=https://mathsgraph-production.up.railway.app -p 8080:8080 -d mathgraph-frontend
 ```
 # 🤝 Contribuer
 
