@@ -7,7 +7,7 @@ Ce dépôt contient le code source de l'interface utilisateur (Frontend).
 ## Fonctionnalités Principales
 
 * **Visualisation 3D Interactive :** Exploration fluide du graphe des concepts mathématiques grâce à un moteur 3D performant (Three.js / React Three Fiber).
-* **Édition de Formules (LaTeX) :** Éditeur de texte riche intégré avec rendu MathJax en temps réel pour rédiger des théorèmes et des démonstrations de manière lisible.
+* **Édition de formules (LaTeX) :** Éditeur Markdown avec prévisualisation LaTeX en temps réel grâce à KaTeX.
 * **Encyclopédie Collaborative :** * Ajout et modification de concepts, théorèmes, relations, sources et tags.
     * Historique complet des versions avec comparaison des différences (diff-view).
     * Système de restauration (Rollback) en cas d'erreur.
@@ -24,7 +24,7 @@ Ce projet utilise des technologies modernes axées sur la performance et le typa
 * **Build Tool :** Vite
 * **3D & Rendu :** Three.js, React Three Fiber, React Three Drei
 * **UI & Animations :** Material-UI (MUI v7), Emotion, Framer Motion, GSAP
-* **Édition & Mathématiques :** React-Quill-new, Better-React-MathJax, KaTeX, DOMPurify (Sécurisation XSS)
+* **Édition & Mathématiques :** React Markdown, remark-math, rehype-katex et rehype-sanitize
 * **Data Fetching & State :** @tanstack/react-query, Zustand
 * **Routage :** React Router DOM v7
 * **Tests :** Vitest, React Testing Library, jsdom
@@ -33,35 +33,34 @@ Ce projet utilise des technologies modernes axées sur la performance et le typa
 ## 🚀 Installation et Lancement en Local
 
 ### Prérequis
-* **Node.js** : Version 20.x recommandée.
-* **npm** : Version 9 ou supérieure.
+* **Node.js** : version `>=22.22.1` (voir `package.json`).
+* **npm** : version fournie avec Node.js.
 
 ### Étapes
 
 1. **Cloner le dépôt :**
    ```bash
-   git clone [https://github.com/votre-utilisateur/maths_graph_typescript.git](https://github.com/votre-utilisateur/maths_graph_typescript.git)
-   cd maths_graph_typescript
+   git clone https://github.com/Skyl9/MathsGraphFrontend.git
+   cd MathsGraphFrontend
+   ```
 2. **Installer les dépendances :**
 
-```Bash
-npm install
-```
+   ```bash
+   npm install
+   ```
 3. **Configurer les variables d'environnement :**
 
 Créez un fichier ```.env``` à la racine du projet en vous basant sur le modèle suivant :
 
-```
-VITE_BACKEND_LINK=[http://127.0.0.1:8000](http://127.0.0.1:8000)
-VITE_PORT=8000
-```
+   ```env
+   VITE_BACKEND_LINK=http://localhost:8000
+   ```
 4. **Lancer le serveur de développement :**
 
-```Bash
-npm start
-# ou npm run dev (selon la configuration de votre environnement local)
-```
-L'application sera accessible sur `http://localhost:3000` (port configuré par défaut dans vite.config.ts).
+   ```bash
+   npm start
+   ```
+L'application sera accessible sur `http://localhost:3000` (port configuré dans `vite.config.ts`).
 
 ### 5. Exécuter les tests et le Linter
 
@@ -77,7 +76,7 @@ Le projet inclut un Dockerfile optimisé (Multi-stage build) pour compiler l'app
 1. Construire l'image Docker :
 
 ```Bash
-docker build --build-arg VITE_BACKEND_LINK=[https://api.votre-domaine.com](https://api.votre-domaine.com) -t mathgraph-frontend .
+docker build --build-arg VITE_BACKEND_LINK=https://api.votre-domaine.com -t mathgraph-frontend .
 ```
 2. Lancer le conteneur :
 ```Bash

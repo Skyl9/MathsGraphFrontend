@@ -13,6 +13,12 @@ public
 
 # production
 /build
+/dist
+
+# generated local artifacts
+/.antigravitycli/
+/artifact/
+/eslint_report*.json
 
 # misc
 .DS_Store

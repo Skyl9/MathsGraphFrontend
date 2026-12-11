@@ -4,11 +4,11 @@ Ce fichier sert de guide contextuel pour toute IA ou développeur travaillant su
 
 ## 🛠 Stack Technique
 - **Framework :** React 19 (Migration effectuée depuis CRA).
-- **Build Tool :** Vite (Serveur sur port 8000 par défaut).
+- **Build Tool :** Vite (serveur de développement sur le port 3000).
 - **Langage :** TypeScript (Mode strict, TS 5.x+).
 - **3D :** React Three Fiber + Drei + GSAP (pour les animations de caméra).
 - **UI :** Material UI (MUI v7) + Framer Motion.
-- **Mathématiques :** Better-React-MathJax + React-Quill-new.
+- **Mathématiques :** `react-markdown` + `remark-math` + `rehype-katex` pour l'éditeur et la prévisualisation LaTeX.
 
 ## 🏗 Architecture & Patterns
 - **Hooks Génériques :** Ne pas créer de hooks spécifiques par entité. Utiliser `src/hooks/generic/useEntityData.ts` et `useEntityEdit.ts`. Pour ajouter une entité, mettre à jour `ENTITY_CONFIG` et `FIELDS_GENERATOR_MAP`.
