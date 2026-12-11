@@ -54,6 +54,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "check-types": "tsc --noEmit",
+    "verify": "node scripts/verify.mjs",
     "all": "tsc && vite build && vitest run && eslint ."
   },
   "eslintConfig": {
