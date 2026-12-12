@@ -3,6 +3,9 @@ export interface Mathematicien {
   nom: string;
   date_naissance: string | null;
   date_deces: string | null;
+  birth_year?: number | null;
+  death_year?: number | null;
+  year_precision?: string | null;
   biographie: string | null;
   nationalite: string | null;
   domaines: string[];

@@ -46,8 +46,11 @@ export interface GraphData {
 export interface MathTimelineData {
   id: number;
   nom: string;
-  date_naissance: string;
-  date_deces?: string;
+  date_naissance?: string | null;
+  date_deces?: string | null;
+  birth_year?: number | null;
+  death_year?: number | null;
+  year_precision?: string | null;
   epoque?: string;
   biographie?: string;
 }
@@ -495,6 +498,17 @@ export const nodeApi = {
     demonstration?: string;
     categorie_id?: number | null;
     mathematicien_id?: number | null;
+    mathematiciens?:
+      | {
+          mathematicien_id: number;
+          attribution_role?: string;
+          display_order?: number;
+        }[]
+      | null;
+    origin_year?: number | null;
+    year_precision?: string | null;
+    summary_intuitive?: string | null;
+    historical_context?: string | null;
   }) =>
     request<{ id: number; nom: string }>(`/concepts`, {
       method: "POST",

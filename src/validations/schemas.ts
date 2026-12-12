@@ -16,11 +16,34 @@ const dateSchema = z
   .optional()
   .or(z.literal("")); // Permet de vider le champ
 
+const signedYearSchema = z
+  .union([
+    z.number().int(),
+    z
+      .string()
+      .regex(
+        /^-?\d{1,5}$/,
+        "L'année doit être un entier signé (ex: -300 ou 1643)",
+      ),
+    z.literal(""),
+    z.null(),
+  ])
+  .optional();
+
+const yearPrecisionSchema = z
+  .enum(["exact", "circa", "century", "unknown"])
+  .optional()
+  .or(z.literal(""));
+
 // --- Schémas par Entité ---
 export const conceptSchema = z.object({
   nom: stringMinMax(2, 100, "Nom"),
   enonce: stringMinMax(5, 10000, "Énoncé"),
   demonstration: stringMinMax(5, 20000, "Démonstration"),
+  origin_year: signedYearSchema,
+  year_precision: yearPrecisionSchema,
+  summary_intuitive: z.string().max(5000).optional().or(z.literal("")),
+  historical_context: z.string().max(10000).optional().or(z.literal("")),
 });
 
 export const mathematicienSchema = z.object({
@@ -43,6 +66,9 @@ export const mathematicienSchema = z.object({
     .or(z.literal("")),
   date_naissance: dateSchema,
   date_deces: dateSchema,
+  birth_year: signedYearSchema,
+  death_year: signedYearSchema,
+  year_precision: yearPrecisionSchema,
   recompenses: z
     .string()
     .max(200, "Texte trop long")

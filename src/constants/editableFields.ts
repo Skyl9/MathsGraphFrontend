@@ -41,6 +41,13 @@ export const createMathematicienEditableFields = (): Record<
   nom: { label: "Nom", type: "text" },
   date_naissance: { label: "Date de naissance", type: "text" },
   date_deces: { label: "Date de décès", type: "text" },
+  birth_year: { label: "Année de naissance", type: "text" },
+  death_year: { label: "Année de décès", type: "text" },
+  year_precision: {
+    label: "Précision des dates",
+    type: "select",
+    options: ["exact", "circa", "century", "unknown"],
+  },
   biographie: { label: "Biographie", type: "text" },
   nationalite: { label: "Nationalité", type: "text" },
   domaines: { label: "Domaines", type: "text" },

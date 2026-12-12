@@ -3,6 +3,13 @@ import { Relations } from "./Relations";
 import { Tag } from "./tag";
 import { NomEtranger } from "./nom_etranger";
 
+export interface ConceptMathematicienItem {
+  id: number;
+  mathematicien: string;
+  attribution_role: string;
+  display_order: number;
+}
+
 export interface GetConcept {
   nom: string;
   enonce: string | null;
@@ -10,7 +17,12 @@ export interface GetConcept {
   verification: boolean;
   type: string | null;
   id: number;
+  origin_year?: number | null;
+  year_precision?: string | null;
+  summary_intuitive?: string | null;
+  historical_context?: string | null;
   mathematicien: { id: number; mathematicien: string } | null;
+  mathematiciens?: ConceptMathematicienItem[];
   categorie: { id: number; category: string } | null;
   sources: Source[];
   aliases: string[];

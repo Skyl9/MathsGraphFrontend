@@ -157,19 +157,34 @@ const MathematicienPage = () => {
                 </MetadataValue>
               </MetadataItem>
 
-              {/* Date de naissance */}
-              {editableFields["date_naissance"] && (
+              {/* Année / Date de naissance */}
+              {(editableFields["birth_year"] ||
+                editableFields["date_naissance"]) && (
                 <MetadataItem>
                   <MetadataLabel>{t("entities.birth_date")}</MetadataLabel>
                   <MetadataValue>
-                    <span>{data?.date_naissance || t("entities.unknown")}</span>
+                    <span>
+                      {data?.birth_year !== null &&
+                      data?.birth_year !== undefined
+                        ? data.birth_year < 0
+                          ? `${Math.abs(data.birth_year)} ${t("timeline.bce")}`
+                          : String(data.birth_year)
+                        : data?.date_naissance || t("entities.unknown")}
+                    </span>
                     {editModeActive &&
-                      editableFields["date_naissance"].type !== "none" && (
+                      (editableFields["birth_year"]?.type !== "none" ||
+                        editableFields["date_naissance"]?.type !== "none") && (
                         <IconButton
                           aria-label={t("common.aria.action_button")}
                           size="small"
                           color="primary"
-                          onClick={() => handleEdit("date_naissance")}
+                          onClick={() =>
+                            handleEdit(
+                              editableFields["birth_year"]
+                                ? "birth_year"
+                                : "date_naissance",
+                            )
+                          }
                         >
                           <EditIcon fontSize="small" />
                         </IconButton>
@@ -178,21 +193,34 @@ const MathematicienPage = () => {
                 </MetadataItem>
               )}
 
-              {/* Date de décès */}
-              {editableFields["date_deces"] && (
+              {/* Année / Date de décès */}
+              {(editableFields["death_year"] ||
+                editableFields["date_deces"]) && (
                 <MetadataItem>
                   <MetadataLabel>{t("entities.death_date")}</MetadataLabel>
                   <MetadataValue>
                     <span>
-                      {data?.date_deces || t("entities.unknown_or_alive")}
+                      {data?.death_year !== null &&
+                      data?.death_year !== undefined
+                        ? data.death_year < 0
+                          ? `${Math.abs(data.death_year)} ${t("timeline.bce")}`
+                          : String(data.death_year)
+                        : data?.date_deces || t("entities.unknown_or_alive")}
                     </span>
                     {editModeActive &&
-                      editableFields["date_deces"].type !== "none" && (
+                      (editableFields["death_year"]?.type !== "none" ||
+                        editableFields["date_deces"]?.type !== "none") && (
                         <IconButton
                           aria-label={t("common.aria.action_button")}
                           size="small"
                           color="primary"
-                          onClick={() => handleEdit("date_deces")}
+                          onClick={() =>
+                            handleEdit(
+                              editableFields["death_year"]
+                                ? "death_year"
+                                : "date_deces",
+                            )
+                          }
                         >
                           <EditIcon fontSize="small" />
                         </IconButton>

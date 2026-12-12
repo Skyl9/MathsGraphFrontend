@@ -25,22 +25,32 @@ import TimelineOppositeContent from "@mui/lab/TimelineOppositeContent";
 import { useTranslation } from "react-i18next";
 
 const formatYear = (
-  dateString: string | undefined,
+  year: number | null | undefined,
+  dateString: string | null | undefined,
   t: (key: string) => string,
+  precision?: string | null,
 ): string => {
+  const prefix = precision === "circa" ? "~" : "";
+  if (year !== null && year !== undefined) {
+    return year < 0
+      ? `${prefix}${Math.abs(year)} ${t("timeline.bce")}`
+      : `${prefix}${year}`;
+  }
   if (!dateString) return t("timeline.today");
   // Les dates avant JC commencent par un -, ex: "-0300-01-01"
   const match = dateString.match(/^(-?)(\d+)-/);
   if (match) {
     const isBCE = match[1] === "-";
-    const year = parseInt(match[2], 10);
-    return isBCE ? `${year} ${t("timeline.bce")}` : `${year}`;
+    const parsedYear = parseInt(match[2], 10);
+    return isBCE
+      ? `${prefix}${parsedYear} ${t("timeline.bce")}`
+      : `${prefix}${parsedYear}`;
   }
   // Fallback if the format is unexpected
   return dateString.substring(0, 4);
 };
 
-const getYearFromDate = (dateString?: string): number | null => {
+const getYearFromDate = (dateString?: string | null): number | null => {
   if (!dateString) return null;
   const match = dateString.match(/^(-?)(\d+)-/);
   if (match) {
@@ -49,6 +59,14 @@ const getYearFromDate = (dateString?: string): number | null => {
     return isBCE ? -year : year;
   }
   return null;
+};
+
+const getEffectiveYear = (
+  year?: number | null,
+  dateString?: string | null,
+): number | null => {
+  if (year !== null && year !== undefined) return year;
+  return getYearFromDate(dateString);
 };
 
 export const MathematicianTimeline: React.FC = () => {
@@ -107,8 +125,8 @@ export const MathematicianTimeline: React.FC = () => {
           : 9999;
 
       filtered = filtered.filter((m) => {
-        const birthYear = getYearFromDate(m.date_naissance);
-        const deathYear = getYearFromDate(m.date_deces);
+        const birthYear = getEffectiveYear(m.birth_year, m.date_naissance);
+        const deathYear = getEffectiveYear(m.death_year, m.date_deces);
 
         if (birthYear === null) return false;
 
@@ -251,10 +269,21 @@ export const MathematicianTimeline: React.FC = () => {
                 color="text.secondary"
               >
                 <Typography variant="h6" fontWeight={700} color="primary">
-                  {formatYear(math.date_naissance, t)}
+                  {formatYear(
+                    math.birth_year,
+                    math.date_naissance,
+                    t,
+                    math.year_precision,
+                  )}
                 </Typography>
                 <Typography variant="body2">
-                  {t("timeline.to")} {formatYear(math.date_deces, t)}
+                  {t("timeline.to")}{" "}
+                  {formatYear(
+                    math.death_year,
+                    math.date_deces,
+                    t,
+                    math.year_precision,
+                  )}
                 </Typography>
               </TimelineOppositeContent>
 
@@ -305,8 +334,19 @@ export const MathematicianTimeline: React.FC = () => {
                         mb: 1.5,
                       }}
                     >
-                      {formatYear(math.date_naissance, t)} -{" "}
-                      {formatYear(math.date_deces, t)}
+                      {formatYear(
+                        math.birth_year,
+                        math.date_naissance,
+                        t,
+                        math.year_precision,
+                      )}{" "}
+                      -{" "}
+                      {formatYear(
+                        math.death_year,
+                        math.date_deces,
+                        t,
+                        math.year_precision,
+                      )}
                     </Typography>
                     <Typography
                       variant="body2"
