@@ -1,6 +1,31 @@
 import { NodeData } from "../types/ApiTypes/graph";
 
 /**
+ * Génère une disposition cubique déterministe en grille 3D côté client pour la vue "grille".
+ */
+export function computeGrilleLayout(nodes: NodeData[]): void {
+  const nNodes = nodes.length;
+  if (nNodes === 0) return;
+
+  const sortedNodes = [...nodes].sort((a, b) => a.id - b.id);
+  const side = Math.ceil(Math.cbrt(nNodes));
+  const spacing = 6.0;
+
+  sortedNodes.forEach((node, i) => {
+    const xIdx = i % side;
+    const yIdx = Math.floor(i / side) % side;
+    const zIdx = Math.floor(i / (side * side));
+
+    if (!node.position) node.position = {};
+    node.position["grille"] = {
+      x: (xIdx - side / 2) * spacing,
+      y: (yIdx - side / 2) * spacing,
+      z: (zIdx - side / 2) * spacing,
+    };
+  });
+}
+
+/**
  * Génère une disposition en grappes (clusters) pour le mode "domaines".
  * Chaque domaine se voit assigner un centre sur une grande sphère,
  * et ses nœuds sont distribués autour de ce centre.

@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import Scene from "./Scene";
 import { useUIStore } from "../stores/useUIStore";
 import { useGraphStore } from "../stores/useGraphStore";
+import { NodeData } from "../types/ApiTypes/graph";
+import { computeGrilleLayout } from "../utils/layoutUtils";
 
 // Mock des composants Three.js pour éviter les erreurs WebGL dans jsdom
 vi.mock("@react-three/fiber", () => ({
@@ -102,10 +104,26 @@ describe("Scene Layouts Integration", () => {
     return render(<Scene graphData={mockGraphData} />);
   };
 
-  it("should calculate correct positions for 'grille' layout", () => {
+  it("should calculate deterministic 'grille' layout client-side and render Scene", () => {
+    const serverNodes: NodeData[] = [
+      {
+        id: 2,
+        nom: "Concept B",
+        typeMath: "concept",
+        position: { physique: { x: 1, y: 2, z: 3 } },
+      },
+      {
+        id: 1,
+        nom: "Concept A",
+        typeMath: "concept",
+        position: { physique: { x: 5, y: 5, z: 5 } },
+      },
+    ];
+    computeGrilleLayout(serverNodes);
+    expect(serverNodes[1].position["grille"]).toEqual({ x: -6, y: -6, z: -6 });
+    expect(serverNodes[0].position["grille"]).toEqual({ x: 0, y: -6, z: -6 });
+
     const { container } = renderSceneWithView("grille");
-    // Le composant mocké 'Instance' ou le DOM devrait refléter la cible de position
-    // Comme nous ne pouvons pas tester l'animation GSAP facilement dans jsdom, on vérifie que le composant est rendu sans erreur
     expect(container).toBeInTheDocument();
   });
 

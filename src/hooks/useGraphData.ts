@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { nodeApi, GraphData } from "../services/api";
 import { useMemo } from "react";
 import { NodeData } from "../types/ApiTypes/graph";
-import { computeDomainsLayout } from "../utils/layoutUtils";
+import {
+  computeDomainsLayout,
+  computeGrilleLayout,
+} from "../utils/layoutUtils";
 
 export const useGraphData = () => {
   const {
@@ -16,6 +19,7 @@ export const useGraphData = () => {
       console.log("Fetch réel du graphe via l'API !");
       const data = await nodeApi.getGraph();
       if (data && data.nodes) {
+        computeGrilleLayout(data.nodes);
         computeDomainsLayout(data.nodes);
       }
       return data;
