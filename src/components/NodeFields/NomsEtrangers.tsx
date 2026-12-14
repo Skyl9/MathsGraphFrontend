@@ -24,7 +24,7 @@ export const NomsEtrangersCollapse: React.FC<{ noms: NomEtranger[] }> = ({
           {noms.length > 0
             ? noms.map((n, i) => (
                 <div key={i}>
-                  {n.Nom_étranger} ({n.langue})
+                  {n.translated_name} ({n.language_code})
                 </div>
               ))
             : t("entities.no_description")}

@@ -1,5 +1,5 @@
 export interface NomEtranger {
-  id: number;
-  langue: string;
-  nom: string;
+  id?: number;
+  translated_name: string;
+  language_code: string;
 }

@@ -114,17 +114,23 @@ const NodePage = () => {
   }
 
   const commentFields: FieldOption[] = [
+    { value: "general", label: "Général" },
     { value: "nom", label: "Nom" },
     { value: "type", label: "Type" },
     { value: "enonce", label: "Enoncé" },
     { value: "category", label: "Catégorie" },
     { value: "mathematicien", label: "Mathématicien" },
     { value: "demonstration", label: "Démonstration" },
+    { value: "summary_intuitive", label: "Résumé intuitif" },
+    { value: "historical_context", label: "Contexte historique" },
     { value: "alias", label: "Alias" },
     { value: "source", label: "Source" },
     { value: "relation", label: "Relation" },
     { value: "tag", label: "Tag" },
     { value: "Historique", label: "Historique" },
+    { value: "foreign_names", label: "Noms étrangers" },
+    { value: "lean_statement", label: "Énoncé Lean 4" },
+    { value: "lean_proof", label: "Preuve Lean 4" },
   ];
 
   return (

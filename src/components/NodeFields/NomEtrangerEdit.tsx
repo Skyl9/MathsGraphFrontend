@@ -20,18 +20,18 @@ const NomEtrangerEdit: React.FC<NomEtrangerEditProps> = ({
         className="nom-etranger-input"
         type="text"
         placeholder={t("foreign_name.fields.name")}
-        value={nomEtranger.Nom_étranger || ""}
+        value={nomEtranger.translated_name || ""}
         onChange={(e) =>
-          onChange(index, { ...nomEtranger, Nom_étranger: e.target.value })
+          onChange(index, { ...nomEtranger, translated_name: e.target.value })
         }
       />
       <input
         className="langue-input"
         type="text"
         placeholder={t("foreign_name.fields.language")}
-        value={nomEtranger.langue || ""}
+        value={nomEtranger.language_code || ""}
         onChange={(e) =>
-          onChange(index, { ...nomEtranger, langue: e.target.value })
+          onChange(index, { ...nomEtranger, language_code: e.target.value })
         }
       />
     </div>

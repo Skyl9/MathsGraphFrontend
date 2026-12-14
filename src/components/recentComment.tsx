@@ -178,7 +178,7 @@ export const RecentComments: React.FC = () => {
                   fontSize: "0.95rem",
                 }}
               >
-                {comment.username.charAt(0).toUpperCase()}
+                {(comment.username || "?").charAt(0).toUpperCase()}
               </Avatar>
             </ListItemAvatar>
             <ListItemText
@@ -204,9 +204,13 @@ export const RecentComments: React.FC = () => {
                       },
                     }}
                   >
-                    <Link to={`/user/${comment.username}`}>
-                      {comment.username}
-                    </Link>
+                    {comment.username ? (
+                      <Link to={`/user/${comment.username}`}>
+                        {comment.username}
+                      </Link>
+                    ) : (
+                      <span>Anonyme</span>
+                    )}
                   </Typography>
                   <Typography
                     variant="body2"

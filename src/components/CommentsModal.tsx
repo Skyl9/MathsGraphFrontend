@@ -21,6 +21,8 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ReplyIcon from "@mui/icons-material/Reply";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { nodeApi, isApiError } from "../services/api";
 import Token from "../services/token";
 import { Comment } from "../types/ApiTypes/comments";
@@ -124,6 +126,28 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
     }
   };
 
+  const handleToggleResolve = async (comment: Comment) => {
+    try {
+      const nextResolved = !comment.is_resolved;
+      await nodeApi.updateComment(String(comment.id), {
+        is_resolved: nextResolved,
+      });
+      setComments((prev) =>
+        prev.map((c) =>
+          c.id === comment.id ? { ...c, is_resolved: nextResolved } : c,
+        ),
+      );
+    } catch (err: unknown) {
+      if (isApiError(err)) {
+        setError(err.message);
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(t("common.unexpected_error"));
+      }
+    }
+  };
+
   // Ne conserver que les commentaires du champ sélectionné
   const visibleComments = comments.filter((c) => c.field === selectedField);
 
@@ -195,25 +219,58 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
                           <ReplyIcon fontSize="small" />
                         </IconButton>
                       )}
-                      {/* Seuls les admins/modérateurs ou l'auteur peuvent supprimer */}
+                      {/* Seuls les admins/modérateurs ou l'auteur peuvent résoudre / supprimer */}
                       {!c.is_deleted &&
-                        (isPrivileged || c.user_id === currentUserId) && (
-                          <IconButton
-                            aria-label={t("common.delete")}
-                            edge="end"
-                            onClick={() => handleDelete(String(c.id))}
-                          >
-                            <DeleteIcon />
-                          </IconButton>
+                        (isPrivileged ||
+                          (currentUserId !== null &&
+                            String(c.user_id) === String(currentUserId))) && (
+                          <>
+                            <IconButton
+                              aria-label={
+                                c.is_resolved
+                                  ? t("comments.reopen", "Rouvrir")
+                                  : t("comments.resolve", "Résoudre")
+                              }
+                              edge="end"
+                              size="small"
+                              color={c.is_resolved ? "success" : "default"}
+                              onClick={() => handleToggleResolve(c)}
+                            >
+                              {c.is_resolved ? (
+                                <CheckCircleIcon fontSize="small" />
+                              ) : (
+                                <CheckCircleOutlineIcon fontSize="small" />
+                              )}
+                            </IconButton>
+                            <IconButton
+                              aria-label={t("common.delete")}
+                              edge="end"
+                              onClick={() => handleDelete(String(c.id))}
+                            >
+                              <DeleteIcon />
+                            </IconButton>
+                          </>
                         )}
                     </>
                   }
                 >
                   <ListItemText
                     primary={
-                      c.is_deleted
-                        ? t("comments.deleted_comment")
-                        : `${c.username} : ${c.content}`
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <span>
+                          {c.is_deleted
+                            ? t("comments.deleted_comment")
+                            : `${c.username} : ${c.content}`}
+                        </span>
+                        {c.is_resolved && (
+                          <Chip
+                            label={t("comments.resolved", "Résolu")}
+                            size="small"
+                            color="success"
+                            variant="outlined"
+                          />
+                        )}
+                      </Stack>
                     }
                     secondary={[
                       `${t("comments.user_label")}${c.username}`,

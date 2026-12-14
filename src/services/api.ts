@@ -340,11 +340,16 @@ export const nodeApi = {
     }),
   deleteComment: (comment_id: string) =>
     request<null>(`/comments/${comment_id}`, { method: "DELETE" }), // 🌟 REST: /comments/{id}
-  updateComment: (concept_id: string, content: string) =>
-    request<null>(`/comments/${concept_id}`, {
+  updateComment: (
+    comment_id: string,
+    payload: string | { content?: string; is_resolved?: boolean },
+  ) =>
+    request<null>(`/comments/${comment_id}`, {
       // 🌟 REST: /comments/{id}
       method: "PATCH",
-      body: JSON.stringify({ content }),
+      body: JSON.stringify(
+        typeof payload === "string" ? { content: payload } : payload,
+      ),
     }),
   addFavorite: (
     general_id: string,
@@ -496,6 +501,7 @@ export const nodeApi = {
     type: string;
     enonce: string;
     demonstration?: string;
+    category_id?: number | null;
     categorie_id?: number | null;
     mathematicien_id?: number | null;
     mathematiciens?:

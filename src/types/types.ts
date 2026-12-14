@@ -1,5 +1,8 @@
 import { Relations } from "./ApiTypes/Relations";
 import { Source } from "./ApiTypes/source";
+import { NomEtranger } from "./ApiTypes/nom_etranger";
+
+export type { NomEtranger };
 
 // ModalProps.ts
 
@@ -17,11 +20,6 @@ export interface ModalProps<T> {
   createField: (field: string, value: unknown) => Promise<boolean | void>;
   refetchData: () => Promise<unknown>;
   isSaving: boolean;
-}
-
-export interface NomEtranger {
-  Nom_étranger: string;
-  langue: string;
 }
 
 export type EditableField = {
