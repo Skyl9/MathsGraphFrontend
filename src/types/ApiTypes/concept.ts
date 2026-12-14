@@ -10,6 +10,26 @@ export interface ConceptMathematicienItem {
   display_order: number;
 }
 
+export type FormalizationMaturityLevel =
+  | "none"
+  | "mathlib_linked"
+  | "statement_formalized"
+  | "proof_pending"
+  | "proof_verified"
+  | "proof_failed";
+
+export interface ConceptFormalizationSummary {
+  maturity_level: FormalizationMaturityLevel;
+  mathlib_identifier: string | null;
+  doc_gen4_url: string | null;
+  lean_toolchain: string | null;
+  mathlib_commit: string | null;
+  source_sha256: string | null;
+  axioms_used: string[] | null;
+  verified_at: string | null;
+  updated_at: string | null;
+}
+
 export interface GetConcept {
   nom: string;
   enonce: string | null;
@@ -30,6 +50,7 @@ export interface GetConcept {
   noms_etrangers: NomEtranger[];
   date_modification: string | null;
   tags: Tag[];
+  formalization?: ConceptFormalizationSummary | null;
 }
 
 export interface History {
