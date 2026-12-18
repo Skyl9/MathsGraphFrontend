@@ -74,10 +74,10 @@ Toutes les synthèses, explications, documentations et propositions de commits a
 ### 6. Discipline Git (Zéro Commit Autonome)
 L'agent ne doit **JAMAIS** exécuter `git commit` ou `git push` sans accord explicite préalable de l'utilisateur. En fin de tâche modifiant l'arbre Git, appliquer le skill `proposer-commits` (Conventional Commits v1.0.0 en français, fichiers ciblés, sans `git add .`).
 
-### 7. Parcimonie & Isolation `Portfolio_Obsidian`
+### 7. Parcimonie & Suivi Obsidian
 - Lire directement les fichiers concernés (`src/services/api.ts`, `src/theme.ts`, `../mathgraph_backend/app/api/routes/`) avant toute hypothèse.
 - En itération, lancer d'abord le test ou lint ciblé ; exécuter `npm run verify` avant de proposer le commit final.
-- Ne jamais écrire dans `Portfolio_Obsidian/` ; le suivi des tickets se fait dans `../mathgraph_obsidian/`.
+- Le suivi des tickets se fait exclusivement dans `../mathgraph_obsidian/` (ouvrir la session à la racine `MathGraph/` pour le skill `mathgraph-obsidian`).
 <!-- CANONICAL:END:regles_ingenierie -->
 
 <!-- CANONICAL:START:architecture_points_cles -->
@@ -104,16 +104,10 @@ L'agent ne doit **JAMAIS** exécuter `git commit` ou `git push` sans accord expl
 
 Consulter le `SKILL.md` correspondant avant d'exécuter la tâche associée.
 
-### Gouvernance, Git & Suivi
-- `.agents/skills/proposer-commits/SKILL.md` — découpage atomique et propositions Conventional Commits v1.0.0 en français (zéro commit autonome).
-- `.agents/skills/obsidian-vault/SKILL.md` — gestion du Kanban `../mathgraph_obsidian/Avancement du projet.md` et des tickets.
 - `.agents/skills/contrat-api-railway/SKILL.md` — synchronisation du contrat Front ↔ Back (`api.ts` / `ApiTypes`) et checklist déploiement Railway.
-
-### Développement, Tests & Audit Frontend
 - `.agents/skills/generate-frontend-tests/SKILL.md` — génération de tests Vitest / React Testing Library.
-- `.agents/skills/proactive-type-sync/SKILL.md` — alignement des types TypeScript avec les schémas Pydantic backend.
 - `.agents/skills/refactor-component-size/SKILL.md` — découpage de composants React volumineux.
-- `.agents/skills/planifier-modifications/SKILL.md` — planification de changements frontend.
-- `.agents/skills/audit/` & `.agents/skills/full-audit-kanban/SKILL.md` — audits qualité frontend.
-- `.agents/skills/generate-obsidian-tickets/SKILL.md`, `.agents/skills/generate-user-stories/SKILL.md`, `.agents/skills/suggest-skills/SKILL.md`, `.agents/skills/update-all-skills/SKILL.md`.
+- `.agents/skills/proposer-commits/SKILL.md` — découpage atomique et propositions Conventional Commits v1.0.0 en français (zéro commit autonome).
+
+*(Le cadrage SDD et le suivi Kanban Obsidian vivent à la racine `../` : `wayfinder`, `grill-with-docs`, `to-spec`, `to-tickets`, `triage` et `mathgraph-obsidian`.)*
 <!-- CANONICAL:END:catalogue_skills -->

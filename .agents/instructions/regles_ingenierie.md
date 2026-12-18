@@ -22,7 +22,7 @@ Toutes les synthèses, explications, documentations et propositions de commits a
 ### 6. Discipline Git (Zéro Commit Autonome)
 L'agent ne doit **JAMAIS** exécuter `git commit` ou `git push` sans accord explicite préalable de l'utilisateur. En fin de tâche modifiant l'arbre Git, appliquer le skill `proposer-commits` (Conventional Commits v1.0.0 en français, fichiers ciblés, sans `git add .`).
 
-### 7. Parcimonie & Isolation `Portfolio_Obsidian`
+### 7. Parcimonie & Suivi Obsidian
 - Lire directement les fichiers concernés (`src/services/api.ts`, `src/theme.ts`, `../mathgraph_backend/app/api/routes/`) avant toute hypothèse.
 - En itération, lancer d'abord le test ou lint ciblé ; exécuter `npm run verify` avant de proposer le commit final.
-- Ne jamais écrire dans `Portfolio_Obsidian/` ; le suivi des tickets se fait dans `../mathgraph_obsidian/`.
+- Le suivi des tickets se fait exclusivement dans `../mathgraph_obsidian/` (ouvrir la session à la racine `MathGraph/` pour le skill `mathgraph-obsidian`).

@@ -2,7 +2,7 @@
 /**
  * Synchronise et vérifie l'intégrité des adaptateurs d'instructions agents frontend.
  *
- * Projette `.agents/instructions/*.md` vers `AGENTS.md`, `CLAUDE.md` et `GEMINI.md`
+ * Projette `.agents/instructions/*.md` vers `AGENTS.md`
  * entre les balises :
  *   <!-- CANONICAL:START:<nom_bloc> -->
  *   ...
@@ -28,30 +28,6 @@ const TARGET_ADAPTERS = [
     title: "# AGENTS.md — MathGraph Frontend (React 19 + Vite)",
     intro:
       "Référence multi-agents et guide opérationnel canonique pour le dépôt `maths_graph_typescript`.",
-    blocks: [
-      "commandes",
-      "regles_ingenierie",
-      "architecture_points_cles",
-      "catalogue_skills",
-    ],
-  },
-  {
-    file: "CLAUDE.md",
-    title: "# CLAUDE.md — MathGraph Frontend (React 19 + Vite)",
-    intro:
-      "Instructions canoniques pour Anthropic Claude Code sur le dépôt `maths_graph_typescript`.",
-    blocks: [
-      "commandes",
-      "regles_ingenierie",
-      "architecture_points_cles",
-      "catalogue_skills",
-    ],
-  },
-  {
-    file: "GEMINI.md",
-    title: "# GEMINI.md — MathGraph Frontend (React 19 + Vite)",
-    intro:
-      "Contexte et règles canoniques pour Gemini / Antigravity sur le dépôt `maths_graph_typescript`.",
     blocks: [
       "commandes",
       "regles_ingenierie",
