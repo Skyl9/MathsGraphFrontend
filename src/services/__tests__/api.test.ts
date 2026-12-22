@@ -3,6 +3,7 @@ import { nodeApi, isApiError } from "../api";
 import Token from "../token";
 import { toast } from "react-toastify";
 import { captureException } from "../logger";
+import { createApiResponse } from "../../utils/test-fixtures";
 
 // Mock dependencies
 vi.mock("react-toastify", () => ({
@@ -69,10 +70,9 @@ describe("api.ts", () => {
   describe("request (internal wrapper via nodeApi)", () => {
     it("should return data on successful request", async () => {
       const mockData = { id: 1, nom: "Concept Test" };
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: true,
-        json: async () => ({ success: true, data: mockData }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse(mockData),
+      );
 
       const result = await nodeApi.getConcept("1");
 
@@ -86,11 +86,13 @@ describe("api.ts", () => {
     });
 
     it("should throw ApiError and show toast on API failure (success: false)", async () => {
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: false,
-        status: 400,
-        json: async () => ({ success: false, error: "Bad Request" }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse(null, {
+          status: 400,
+          success: false,
+          error: "Bad Request",
+        }),
+      );
 
       // Need to test a mutation to see the toast
       await expect(
@@ -106,11 +108,13 @@ describe("api.ts", () => {
     });
 
     it("should handle 401 Unauthorized, clear token and redirect", async () => {
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: false,
-        status: 401,
-        json: async () => ({ success: false, error: "Unauthorized" }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse(null, {
+          status: 401,
+          success: false,
+          error: "Unauthorized",
+        }),
+      );
 
       window.location.pathname = "/some-page";
 
@@ -128,11 +132,13 @@ describe("api.ts", () => {
     });
 
     it("should not redirect on 401 if already on /login", async () => {
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: false,
-        status: 401,
-        json: async () => ({ success: false, error: "Unauthorized" }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse(null, {
+          status: 401,
+          success: false,
+          error: "Unauthorized",
+        }),
+      );
 
       window.location.pathname = "/login";
 
@@ -205,8 +211,7 @@ describe("api.ts", () => {
 
       // Resolve the request
       resolveRequest({
-        ok: true,
-        json: async () => ({ success: true, data: null }),
+        ...createApiResponse(null),
       });
 
       await requestPromise;
@@ -219,10 +224,9 @@ describe("api.ts", () => {
 
   describe("API Endpoints Configuration", () => {
     it("should correctly configure GET endpoint", async () => {
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: true,
-        json: async () => ({ success: true, data: [] }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse([]),
+      );
 
       await nodeApi.getAllUsers();
       expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -232,10 +236,9 @@ describe("api.ts", () => {
     });
 
     it("should correctly configure POST endpoint", async () => {
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: true,
-        json: async () => ({ success: true, data: null }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse(null),
+      );
 
       await nodeApi.createCategory("New Category");
       expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -248,10 +251,9 @@ describe("api.ts", () => {
     });
 
     it("should correctly configure PATCH endpoint", async () => {
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: true,
-        json: async () => ({ success: true, data: null }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse(null),
+      );
 
       await nodeApi.updateConcept("1", "nom", "New Name", "user");
       expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -268,10 +270,9 @@ describe("api.ts", () => {
     });
 
     it("should correctly configure DELETE endpoint", async () => {
-      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: true,
-        json: async () => ({ success: true, data: null }),
-      });
+      (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        createApiResponse(null),
+      );
 
       await nodeApi.deleteComment("5");
       expect(globalThis.fetch).toHaveBeenCalledWith(

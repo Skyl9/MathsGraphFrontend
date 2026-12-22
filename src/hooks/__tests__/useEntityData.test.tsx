@@ -1,9 +1,11 @@
-import { renderHook, waitFor, act } from "@testing-library/react";
+import {
+  act,
+  renderHookWithProviders as renderHook,
+  waitFor,
+} from "../../utils/test-utils";
 import { useEntityData } from "../useEntityData";
 import { nodeApi } from "../../services/api";
 import { vi } from "vitest";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React from "react";
 import { GetConcept } from "../../types/ApiTypes/concept";
 
 vi.mock("../../services/api", () => ({
@@ -21,33 +23,17 @@ vi.mock("../../services/token", () => ({
 }));
 
 describe("useEntityData", () => {
-  let queryClient: QueryClient;
-
   beforeEach(() => {
     vi.clearAllMocks();
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: {
-          retry: false,
-        },
-      },
-    });
   });
-
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
 
   it("fetches entity data correctly", async () => {
     const mockData = { id: 1, nom: "Test Concept" };
     // @ts-expect-error mock
     nodeApi.getConcept.mockResolvedValue(mockData);
 
-    const { result } = renderHook(
-      () => useEntityData<GetConcept>("concept", "1"),
-      {
-        wrapper,
-      },
+    const { result } = renderHook(() =>
+      useEntityData<GetConcept>("concept", "1"),
     );
 
     expect(result.current.loading).toBe(true);
@@ -70,11 +56,8 @@ describe("useEntityData", () => {
       return Promise.resolve(true);
     });
 
-    const { result } = renderHook(
-      () => useEntityData<GetConcept>("concept", "1"),
-      {
-        wrapper,
-      },
+    const { result } = renderHook(() =>
+      useEntityData<GetConcept>("concept", "1"),
     );
 
     await waitFor(() => {
@@ -107,11 +90,8 @@ describe("useEntityData", () => {
     // @ts-expect-error mock
     nodeApi.getConcept.mockResolvedValue({ id: 1 });
 
-    const { result } = renderHook(
-      () => useEntityData<GetConcept>("concept", "1"),
-      {
-        wrapper,
-      },
+    const { result } = renderHook(() =>
+      useEntityData<GetConcept>("concept", "1"),
     );
 
     await waitFor(() => {

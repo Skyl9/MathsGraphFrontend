@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render } from "../utils/test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Scene from "./Scene";
 import { useUIStore } from "../stores/useUIStore";
@@ -6,48 +6,18 @@ import { useGraphStore } from "../stores/useGraphStore";
 import { NodeData } from "../types/ApiTypes/graph";
 import { computeGrilleLayout } from "../utils/layoutUtils";
 
-// Mock des composants Three.js pour éviter les erreurs WebGL dans jsdom
-vi.mock("@react-three/fiber", () => ({
-  useThree: () => ({
-    camera: {
-      position: {
-        set: vi.fn(),
-        clone: vi.fn().mockReturnThis(),
-        lerp: vi.fn(),
-      },
-      lookAt: vi.fn(),
-    },
-    scene: { fog: null },
-  }),
-  useFrame: vi.fn(),
-}));
-
-vi.mock("@react-three/drei", () => ({
-  OrbitControls: () => <div data-testid="orbit-controls" />,
-  Instances: ({ children }: { children?: React.ReactNode }) => (
-    <div data-testid="instances">{children}</div>
-  ),
-  Instance: (props: Record<string, unknown>) => (
-    <div data-testid="instance" data-pos={JSON.stringify(props.position)} />
-  ),
-  Billboard: ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
-  Text: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
-  Stars: () => <div />,
-  Grid: () => <div />,
-  GizmoHelper: ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
-  GizmoViewport: () => <div />,
-}));
-
-vi.mock("@react-three/postprocessing", () => ({
-  EffectComposer: ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
-  Bloom: () => <div />,
-}));
+vi.mock(
+  "@react-three/fiber",
+  async () => (await import("../utils/test-mocks/three")).fiberMocks,
+);
+vi.mock(
+  "@react-three/drei",
+  async () => (await import("../utils/test-mocks/three")).dreiMocks,
+);
+vi.mock(
+  "@react-three/postprocessing",
+  async () => (await import("../utils/test-mocks/three")).postprocessingMocks,
+);
 
 // Mock Zustand stores
 vi.mock("../stores/useUIStore");

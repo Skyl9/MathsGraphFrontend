@@ -10,6 +10,10 @@ vi.mock("../../services/token", () => ({
   },
 }));
 
+vi.mock("../NotificationsMenu", () => ({
+  NotificationsMenu: () => <div data-testid="notifications-menu" />,
+}));
+
 export const mockChangeLanguage = vi.fn();
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({

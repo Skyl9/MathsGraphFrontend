@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import vitestSuites from './vitest-suites.json' with { type: 'json' };
 
 export default defineConfig({
     plugins: [react()],
@@ -8,10 +9,37 @@ export default defineConfig({
         open: true,
     },
     test: {
-        environment: 'jsdom',
-        setupFiles: ['./src/setupTests.ts'],
         globals: true,
         pool: 'threads',
+        projects: [
+            {
+                extends: true,
+                test: {
+                    name: 'unit-node',
+                    include: vitestSuites['unit-node'].include,
+                    environment: 'node',
+                    setupFiles: [],
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: 'unit-dom',
+                    include: vitestSuites['unit-dom'].include,
+                    environment: 'jsdom',
+                    setupFiles: vitestSuites['unit-dom'].setupFiles,
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: 'integration',
+                    include: vitestSuites.integration.include,
+                    environment: 'jsdom',
+                    setupFiles: vitestSuites.integration.setupFiles,
+                },
+            },
+        ],
         server: {
             deps: {
                 inline: [/@exodus\/bytes/, /html-encoding-sniffer/]

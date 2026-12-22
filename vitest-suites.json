@@ -1,0 +1,29 @@
+{
+  "unit-node": {
+    "include": [
+      "src/services/__tests__/token.test.ts",
+      "src/utils/test-fixtures.test.ts"
+    ],
+    "environment": "node",
+    "setupFiles": []
+  },
+  "unit-dom": {
+    "include": [
+      "src/components/**/*.test.*",
+      "src/hooks/**/*.test.*",
+      "src/services/__tests__/api.test.ts",
+      "src/stores/**/*.test.*"
+    ],
+    "environment": "jsdom",
+    "setupFiles": ["./src/setupTests.ts"]
+  },
+  "integration": {
+    "include": [
+      "src/__tests__/**/*.test.*",
+      "src/pages/**/*.test.*",
+      "src/scene/**/*.test.*"
+    ],
+    "environment": "jsdom",
+    "setupFiles": ["./src/setupTests.ts"]
+  }
+}

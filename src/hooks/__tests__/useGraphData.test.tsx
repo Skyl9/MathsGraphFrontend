@@ -1,9 +1,10 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import {
+  renderHookWithProviders as renderHook,
+  waitFor,
+} from "../../utils/test-utils";
 import { useGraphData } from "../useGraphData";
 import { nodeApi } from "../../services/api";
 import { vi } from "vitest";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React from "react";
 
 vi.mock("../../services/api", () => ({
   nodeApi: {
@@ -12,22 +13,9 @@ vi.mock("../../services/api", () => ({
 }));
 
 describe("useGraphData", () => {
-  let queryClient: QueryClient;
-
   beforeEach(() => {
     vi.clearAllMocks();
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: {
-          retry: false,
-        },
-      },
-    });
   });
-
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
 
   it("fetches graph data and creates a nodes map", async () => {
     const mockGraph = {
@@ -40,7 +28,7 @@ describe("useGraphData", () => {
     // @ts-expect-error mock
     nodeApi.getGraph.mockResolvedValue(mockGraph);
 
-    const { result } = renderHook(() => useGraphData(), { wrapper });
+    const { result } = renderHook(() => useGraphData());
 
     // Initially loading
     expect(result.current.loading).toBe(true);
@@ -67,7 +55,7 @@ describe("useGraphData", () => {
     // @ts-expect-error mock
     nodeApi.getGraph.mockRejectedValue(new Error("Failed to fetch"));
 
-    const { result } = renderHook(() => useGraphData(), { wrapper });
+    const { result } = renderHook(() => useGraphData());
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);

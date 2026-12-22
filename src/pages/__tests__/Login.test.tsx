@@ -3,6 +3,7 @@ import { Login } from "../Login";
 import { vi } from "vitest";
 import { nodeApi } from "../../services/api";
 import Token from "../../services/token";
+import { createTestIdentity } from "../../utils/test-fixtures";
 
 const mockNavigate = vi.fn();
 
@@ -66,7 +67,7 @@ describe("Login", () => {
 
   it("submits the form successfully and redirects", async () => {
     const mockTokenResponse = { access_token: "fake-jwt-token" };
-    const mockDecodedToken = { sub: "testuser", role: "admin" };
+    const mockDecodedToken = createTestIdentity({ role: "admin" });
 
     // @ts-expect-error - mock
     nodeApi.getToken.mockResolvedValue(mockTokenResponse);

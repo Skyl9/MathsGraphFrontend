@@ -1,6 +1,9 @@
 import { useUIStore } from "../useUIStore";
+import { resetTestState } from "../../utils/test-utils";
 
 describe("useUIStore", () => {
+  afterEach(resetTestState);
+
   // Avant chaque test, on réinitialise l'état du store
   beforeEach(() => {
     // Zustand n'a pas de reset natif propre à l'état persisté facilement accessible dans les tests simples,

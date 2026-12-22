@@ -1,9 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "../../utils/test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import UserProfilePage from "../UserProfilePage";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider, createTheme } from "@mui/material";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
+import { createTestUser } from "../../utils/test-fixtures";
 
 // Mocks
 const mockGetUserInfo = vi.fn();
@@ -46,29 +45,18 @@ vi.mock("../../components/Issue", () => ({
   ReportIssueButton: () => <div data-testid="report-issue" />,
 }));
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
-});
-const theme = createTheme();
-
 const renderComponent = (userId = "123") => {
   return render(
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
-        <MemoryRouter initialEntries={[`/user/${userId}`]}>
-          <Routes>
-            <Route path="/user/:id" element={<UserProfilePage />} />
-          </Routes>
-        </MemoryRouter>
-      </ThemeProvider>
-    </QueryClientProvider>,
+    <Routes>
+      <Route path="/user/:id" element={<UserProfilePage />} />
+    </Routes>,
+    { route: `/user/${userId}` },
   );
 };
 
 describe("UserProfilePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    queryClient.clear();
   });
 
   it("doit afficher le skeleton pendant le chargement", () => {
@@ -80,14 +68,13 @@ describe("UserProfilePage", () => {
   });
 
   it("doit afficher les informations de l'utilisateur après chargement", async () => {
-    mockGetUserInfo.mockResolvedValue({
-      id: "123",
-      username: "testuser",
-      email: "test@example.com",
-      preferred_language: "fr",
-      bio: "Hello world",
-      avatar_url: null,
-    });
+    mockGetUserInfo.mockResolvedValue(
+      createTestUser({
+        id: 123,
+        email: "test@example.com",
+        bio: "Hello world",
+      }),
+    );
 
     renderComponent();
 
@@ -103,13 +90,15 @@ describe("UserProfilePage", () => {
   });
 
   it("ne doit pas afficher le bac à sable ni les brouillons sur le profil d'un autre utilisateur", async () => {
-    mockGetUserInfo.mockResolvedValue({
-      id: "456",
-      username: "otheruser", // Différent de "testuser" du token
-      email: "other@example.com",
-      preferred_language: "en",
-      bio: "Another user",
-    });
+    mockGetUserInfo.mockResolvedValue(
+      createTestUser({
+        id: 456,
+        username: "otheruser",
+        email: "other@example.com",
+        preferred_language: "en",
+        bio: "Another user",
+      }),
+    );
 
     renderComponent("456");
 

@@ -4,6 +4,7 @@ import { vi } from "vitest";
 import { nodeApi } from "../../services/api";
 import Token from "../../services/token";
 import { Route, Routes } from "react-router-dom";
+import { createTestConcept } from "../../utils/test-fixtures";
 
 vi.mock("../../services/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../services/api")>();
@@ -31,12 +32,12 @@ describe("NodePage", () => {
   });
 
   const renderWithRoute = (ui: React.ReactElement, route = "/concept/1") => {
-    window.history.pushState({}, "Test page", route);
     return render(
       <Routes>
         <Route path="/concept/:id" element={ui} />
         <Route path="/404" element={<div>404 Page Not Found</div>} />
       </Routes>,
+      { route },
     );
   };
 
@@ -58,16 +59,12 @@ describe("NodePage", () => {
     expect(document.querySelector(".MuiSkeleton-root")).toBeInTheDocument();
 
     // Resolve with mock data
-    const mockData = {
-      id: 1,
+    const mockData = createTestConcept({
       nom: "Théorème de Pythagore",
       enonce: "Dans un triangle rectangle...",
       demonstration: "Soit un triangle abc...",
       verification: true,
-      aliases: [],
-      relations: [],
-      sources: [],
-    };
+    });
     resolvePromise!(mockData);
 
     await waitFor(() => {
@@ -94,14 +91,10 @@ describe("NodePage", () => {
     // @ts-expect-error - mock
     Token.isUserConnected.mockReturnValue(true);
 
-    const mockData = {
-      id: 1,
+    const mockData = createTestConcept({
       nom: "Théorème Test",
       enonce: "Test",
-      aliases: [],
-      relations: [],
-      sources: [],
-    };
+    });
     // @ts-expect-error - mock
     nodeApi.getConcept.mockResolvedValue(mockData);
 
