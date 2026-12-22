@@ -5,63 +5,151 @@ on:
     branches: [ "master" ]
   pull_request:
     branches: [ "master" ]
-    paths:
-      - 'src/**'
-      - 'public/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig*.json'
-      - 'vite.config.ts'
-      - 'index.html'
 
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      
+
       - name: Use Node.js 22.x
         uses: actions/setup-node@v6
         with:
           node-version: 22.x
           cache: 'npm'
-          
+
       - name: Install dependencies
         run: npm ci
-        
+
+      - name: Verify agent instructions drift
+        run: node scripts/sync_agent_instructions.mjs --check
+
       - name: Run ESLint
         run: npm run lint
 
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      
-      - name: Use Node.js 22.x
-        uses: actions/setup-node@v6
-        with:
-          node-version: 22.x
-          cache: 'npm'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Run Tests with Coverage (Vitest)
-        run: npm run test -- --coverage
+      - name: Verify Vitest partition
+        run: npm run test:partition
 
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      
+
       - name: Use Node.js 22.x
         uses: actions/setup-node@v6
         with:
           node-version: 22.x
           cache: 'npm'
-          
+
       - name: Install dependencies
         run: npm ci
-        
+
       - name: Type checking and Build
         run: npm run build
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Unit Tests with raw coverage
+        run: >-
+          npm run test:unit -- --coverage
+          --coverage.reporter=json
+          --coverage.reportsDirectory=coverage-unit
+          --coverage.thresholds.lines=0
+          --coverage.thresholds.functions=0
+          --coverage.thresholds.branches=0
+          --coverage.thresholds.statements=0
+
+      - name: Upload unit coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-unit
+          path: coverage-unit/coverage-final.json
+          if-no-files-found: error
+
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Integration Tests with raw coverage
+        run: >-
+          npm run test:integration -- --coverage
+          --coverage.reporter=json
+          --coverage.reportsDirectory=coverage-integration
+          --coverage.thresholds.lines=0
+          --coverage.thresholds.functions=0
+          --coverage.thresholds.branches=0
+          --coverage.thresholds.statements=0
+
+      - name: Upload integration coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-integration
+          path: coverage-integration/coverage-final.json
+          if-no-files-found: error
+
+  test:
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [lint, build, unit-tests, integration-tests]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify required jobs succeeded
+        run: |
+          echo "lint=${{ needs.lint.result }}"
+          echo "build=${{ needs.build.result }}"
+          echo "unit-tests=${{ needs.unit-tests.result }}"
+          echo "integration-tests=${{ needs.integration-tests.result }}"
+          test "${{ needs.lint.result }}" = "success"
+          test "${{ needs.build.result }}" = "success"
+          test "${{ needs.unit-tests.result }}" = "success"
+          test "${{ needs.integration-tests.result }}" = "success"
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download unit coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-coverage-unit
+          path: coverage-artifacts/unit
+
+      - name: Download integration coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-coverage-integration
+          path: coverage-artifacts/integration
+
+      - name: Merge coverage and enforce thresholds
+        run: >-
+          node scripts/merge-coverage.mjs
+          coverage-artifacts/unit/coverage-final.json
+          coverage-artifacts/integration/coverage-final.json

@@ -69,9 +69,12 @@ Le service `MathsGraphFrontend` est relié à ce dépôt et construit l'image av
 ### 5. Exécuter les tests et le Linter
 
 ```Bash
-npm run test       # Lance Vitest
-npm run lint       # Lance ESLint
-npm run check-types # Vérifie le typage (tsc --noEmit)
+npm run test:partition       # Vérifie la partition Vitest (exhaustive, sans doublon)
+npm run test:unit            # Suites unitaires (unit-node + unit-dom)
+npm run test:integration     # Suite d'intégration (pages, App, Scene)
+npm run test -- --coverage   # Suite complète avec couverture V8 et seuils globaux
+npm run lint                 # Lance ESLint
+npm run check-types          # Vérifie le typage (tsc --noEmit)
 ```
 
 # 🐳 Déploiement avec Docker
