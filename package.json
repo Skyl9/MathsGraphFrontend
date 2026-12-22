@@ -52,6 +52,7 @@
     "test:partition": "node scripts/verify-vitest-partition.mjs",
     "test:unit": "vitest run --project unit-node --project unit-dom",
     "test:integration": "vitest run --project integration",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "coverage:merge": "node scripts/merge-coverage.mjs",
     "test:watch": "vitest",
     "lint": "eslint .",
@@ -72,6 +73,7 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",

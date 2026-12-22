@@ -77,6 +77,18 @@ npm run lint                 # Lance ESLint
 npm run check-types          # Vérifie le typage (tsc --noEmit)
 ```
 
+### 6. Tests navigateur E2E (opt-in, infrastructure éphémère)
+
+La suite Playwright (`e2e/`) est volontairement **opt-in** (non obligatoire sur chaque PR). Elle refuse toute cible `railway.app` et journalise les deux révisions testées (`frontend` et `backend`).
+
+- **En local** : démarrer une base PostgreSQL + Redis temporaires, l'API locale (`http://127.0.0.1:8001` avec `BACKEND_CORS_ORIGINS='["http://127.0.0.1:4173"]'`) et le build frontend (`vite preview --port 4173` avec `dist/env-config.js`), puis exécuter :
+```Bash
+E2E_ADMIN_USERNAME=e2e_admin E2E_ADMIN_PASSWORD=... \
+E2E_USER_USERNAME=e2e_user E2E_USER_PASSWORD=... \
+npm run test:e2e
+```
+- **En CI** : déclenchement manuel via le workflow `.github/workflows/e2e.yml` (`workflow_dispatch`, paramètre `backend_ref`, permission minimale `contents: read`).
+
 # 🐳 Déploiement avec Docker
 Le projet inclut un Dockerfile optimisé (Multi-stage build) pour compiler l'application avec Node.js et la servir via Nginx.
 
