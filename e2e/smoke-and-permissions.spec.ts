@@ -62,7 +62,7 @@ test.describe('Parcours E2E sur infrastructure éphémère', () => {
         await page.goto('/login');
         await page.getByLabel(/nom d'utilisateur|username/i).fill(adminUsername);
         await page.getByLabel(/mot de passe|password/i).fill(adminPassword);
-        await page.getByRole('button', { name: /se connecter|connexion|login/i }).click();
+        await page.getByRole('button', { name: /se connecter|connexion|log\s?in/i }).click();
         await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 10_000 });
 
         // 3. Création et consultation réelle via HTTP authentifié
