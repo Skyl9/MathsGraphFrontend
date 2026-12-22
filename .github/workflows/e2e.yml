@@ -1,0 +1,189 @@
+name: Frontend E2E (Opt-in)
+
+on:
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: "Révision/branche du dépôt Skyl9/MathsGraph à tester"
+        required: false
+        default: "master"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: e2e_mathgraph_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout frontend
+        uses: actions/checkout@v7
+        with:
+          path: frontend
+
+      - name: Checkout backend
+        uses: actions/checkout@v7
+        with:
+          repository: Skyl9/MathsGraph
+          ref: ${{ inputs.backend_ref }}
+          path: backend
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up uv and Python 3.13
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install frontend dependencies and Playwright Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Install backend dependencies and migrate ephemeral DB
+        working-directory: backend
+        env:
+          DB_NAME: e2e_mathgraph_db
+          DB_USER: postgres
+          DB_PASSWORD: password
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DATABASE_URL: postgresql+psycopg://postgres:password@127.0.0.1:5432/e2e_mathgraph_db
+          REDIS_URL: redis://127.0.0.1:6379
+          SECRET_KEY: e2e_ephemeral_secret_key
+          PASSWORD_SALT: e2e_ephemeral_salt
+          ALGORITHM: HS256
+          ENVIRONMENT: test
+          BACKEND_CORS_ORIGINS: '["http://127.0.0.1:4173"]'
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+
+      - name: Build frontend with ephemeral env-config.js
+        working-directory: frontend
+        run: |
+          npm run build
+          cat > dist/env-config.js <<'EOF'
+          window.__RUNTIME_CONFIG__ = {
+            VITE_BACKEND_LINK: "http://127.0.0.1:8001"
+          };
+          EOF
+
+      - name: Start ephemeral API and frontend, seed users, and run E2E twice
+        env:
+          E2E_FRONTEND_URL: http://127.0.0.1:4173
+          E2E_BACKEND_URL: http://127.0.0.1:8001
+          E2E_ADMIN_USERNAME: e2e_admin
+          E2E_ADMIN_PASSWORD: e2e_admin_password_123
+          E2E_USER_USERNAME: e2e_user
+          E2E_USER_PASSWORD: e2e_user_password_123
+          DB_NAME: e2e_mathgraph_db
+          DB_USER: postgres
+          DB_PASSWORD: password
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DATABASE_URL: postgresql+psycopg://postgres:password@127.0.0.1:5432/e2e_mathgraph_db
+          REDIS_URL: redis://127.0.0.1:6379
+          SECRET_KEY: e2e_ephemeral_secret_key
+          PASSWORD_SALT: e2e_ephemeral_salt
+          ALGORITHM: HS256
+          ENVIRONMENT: test
+          BACKEND_CORS_ORIGINS: '["http://127.0.0.1:4173"]'
+        run: |
+          set -euo pipefail
+          E2E_FRONTEND_SHA="$(git -C frontend rev-parse --short HEAD)"
+          E2E_BACKEND_SHA="$(git -C backend rev-parse --short HEAD)"
+          export E2E_FRONTEND_SHA E2E_BACKEND_SHA
+
+          cleanup() {
+            kill "${BACK_PID:-}" "${FRONT_PID:-}" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          (cd backend && uv run python - <<'PY'
+          import asyncio, uuid
+          from app.db.database import AsyncSessionLocal
+          from app.db.models import User, Type
+          from app.core.security import get_password_hash
+          from sqlalchemy import select
+
+          async def seed():
+              async with AsyncSessionLocal() as db:
+                  existing_type = (await db.execute(select(Type).where(Type.name == "théorème"))).scalar_one_or_none()
+                  if existing_type is None:
+                      db.add(Type(name="théorème", requires_proof=True))
+                  for username, email, password, role in [
+                      ("e2e_admin", "e2e_admin@example.test", "e2e_admin_password_123", "admin"),
+                      ("e2e_user", "e2e_user@example.test", "e2e_user_password_123", "user"),
+                  ]:
+                      found = (await db.execute(select(User).where(User.username == username))).scalar_one_or_none()
+                      if found is None:
+                          db.add(User(
+                              id=uuid.uuid4(),
+                              username=username,
+                              email=email,
+                              password_hash=get_password_hash(password),
+                              is_active=True,
+                              role=role,
+                          ))
+                  await db.commit()
+
+          asyncio.run(seed())
+          PY
+          )
+
+          (cd backend && uv run uvicorn app.main:app --host 127.0.0.1 --port 8001) &
+          BACK_PID=$!
+          (cd frontend && npx vite preview --host 127.0.0.1 --port 4173 --strictPort) &
+          FRONT_PID=$!
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8001/health >/dev/null && curl -sf http://127.0.0.1:4173/env-config.js >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          (cd frontend && E2E_RUN_ID=run-1 npm run test:e2e)
+          (cd frontend && E2E_RUN_ID=run-2 npm run test:e2e)
+
+      - name: Upload redacted Playwright traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-traces
+          path: frontend/test-results/e2e
+          retention-days: 7
