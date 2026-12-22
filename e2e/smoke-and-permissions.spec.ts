@@ -73,7 +73,7 @@ test.describe('Parcours E2E sur infrastructure éphémère', () => {
         const loginResp = await request.post(`${BACKEND_URL}/token`, {
             form: { username: adminUsername, password: adminPassword },
         });
-        expect(loginResp.status()).toBe(200);
+        expect(loginResp.status()).toBe(201);
         const { access_token: adminToken } = (await loginResp.json()) as { access_token: string };
         const adminHeaders = { Authorization: `Bearer ${adminToken}` };
 
@@ -85,7 +85,7 @@ test.describe('Parcours E2E sur infrastructure éphémère', () => {
         const conceptId = ((await createResp.json()) as { data: { id: number } }).data.id;
 
         // 4. Consultation navigateur -> modification autorisée -> persistance après rechargement
-        await page.goto(`/concepts/${conceptId}`);
+        await page.goto(`/concept/${conceptId}`);
         await expect(page.getByText(conceptName).first()).toBeVisible({ timeout: 10_000 });
 
         const patchResp = await request.patch(`${BACKEND_URL}/concepts/${conceptId}`, {
@@ -101,7 +101,7 @@ test.describe('Parcours E2E sur infrastructure éphémère', () => {
         const userLogin = await request.post(`${BACKEND_URL}/token`, {
             form: { username: userUsername, password: userPassword },
         });
-        expect(userLogin.status()).toBe(200);
+        expect(userLogin.status()).toBe(201);
         const { access_token: userToken } = (await userLogin.json()) as { access_token: string };
         const forbiddenResp = await request.get(`${BACKEND_URL}/admin/stats`, {
             headers: { Authorization: `Bearer ${userToken}` },

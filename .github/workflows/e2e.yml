@@ -170,15 +170,53 @@ jobs:
           (cd frontend && npx vite preview --host 127.0.0.1 --port 4173 --strictPort) &
           FRONT_PID=$!
 
+          READY=0
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:8001/health >/dev/null && curl -sf http://127.0.0.1:4173/env-config.js >/dev/null; then
+              READY=1
               break
             fi
             sleep 1
           done
+          if [ "$READY" -ne 1 ]; then
+            echo "[E2E] Timeout : API ou frontend indisponible après 30s." >&2
+            exit 1
+          fi
 
           (cd frontend && E2E_RUN_ID=run-1 npm run test:e2e)
           (cd frontend && E2E_RUN_ID=run-2 npm run test:e2e)
+
+      - name: Redact sensitive data from Playwright traces
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, zipfile
+
+          root = pathlib.Path("frontend/test-results/e2e")
+          if not root.exists():
+              raise SystemExit(0)
+
+          patterns = [
+              (re.compile(r'("name"\s*:\s*"(?:authorization|cookie|set-cookie)"\s*,\s*"value"\s*:\s*")[^"]*"', re.I), r'\1[REDACTED]"'),
+              (re.compile(r'(Bearer\s+)[A-Za-z0-9._\-]+', re.I), r'\1[REDACTED]'),
+              (re.compile(r'("(?:access_token|password)"\s*:\s*")[^"]*"', re.I), r'\1[REDACTED]"'),
+              (re.compile(r'(password=)[^&\s"]+', re.I), r'\1[REDACTED]'),
+              (re.compile(r'(access_token=)[^;\s"]+', re.I), r'\1[REDACTED]'),
+          ]
+
+          for zpath in root.rglob("*.zip"):
+              tmp_path = zpath.with_suffix(".zip.tmp")
+              with zipfile.ZipFile(zpath, "r") as zin, zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+                  for item in zin.infolist():
+                      data = zin.read(item.filename)
+                      if item.filename.endswith((".network", ".trace", ".json", ".txt", ".log")):
+                          text = data.decode("utf-8", errors="replace")
+                          for pat, repl in patterns:
+                              text = pat.sub(repl, text)
+                          data = text.encode("utf-8")
+                      zout.writestr(item, data)
+              tmp_path.replace(zpath)
+          PY
 
       - name: Upload redacted Playwright traces on failure
         if: failure()
