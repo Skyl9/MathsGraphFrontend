@@ -220,7 +220,7 @@ jobs:
 
       - name: Upload redacted Playwright traces on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-traces
           path: frontend/test-results/e2e
