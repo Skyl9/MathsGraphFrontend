@@ -72,7 +72,7 @@ jobs:
           --coverage.thresholds.statements=0
 
       - name: Upload unit coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage-unit
           path: coverage-unit/coverage-final.json
@@ -103,7 +103,7 @@ jobs:
           --coverage.thresholds.statements=0
 
       - name: Upload integration coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage-integration
           path: coverage-integration/coverage-final.json
